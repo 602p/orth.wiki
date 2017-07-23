@@ -49,3 +49,5 @@ this is equivalent to `void exit(int code);` in C. One other thing to keep in mi
 ```
 extern(...) printf -> int
 ```
+
+# Globals
