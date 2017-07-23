@@ -45,7 +45,7 @@ If, in the declaration of a function, the word `function` is replaced with `exte
 extern(int code) exit -> void
 ```
 
-this is equivalent to `void exit(int code);` in C. One other thing to keep in mind is that extern functions may be declared with an argument list of `...` instead of the _entire_ construct within the parenthesis. This represents the varargs implementation as in the C ABI, and currently only good for interfacing with C code. There is no support for required arguments as in C, the ellipsis must be the sole item within the parenthesis. An example of this is (linking against the libc function `printf`):
+this is equivalent to `void exit(int code);` in C. One other thing to keep in mind is that extern functions may be declared with an argument list of `...` instead of the _entire_ construct within the parenthesis. This represents the varargs implementation as in the C ABI, and currently only good for interfacing with C code. There is no support for required arguments as in C, the ellipsis must be the sole item within the parenthesis. Additionally, this removes all type checking from the call (both in the orth compiler and LLVM) - so watch out! An example of this is (linking against the libc function `printf`):
 ```
 extern(...) printf -> int
 ```
