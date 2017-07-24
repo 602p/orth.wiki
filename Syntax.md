@@ -6,13 +6,13 @@ Orth has a relatively simple syntax. It is inspired by python, ruby, and to a le
 
 Type declarations may also contain functions, but this is semantically equivilent to the function being outside of a type declaration.
 
-See [[Functions]] for functions.
+# Import Statements
+Import statements are written as either `import module_on_path` or as `import "relative/path/to/module.ort"`. One module per import. The search path is searched in order to resolve bare names (and also searches for "packages", folders containing an `__init__.ort`)
 
 # Globals
 Globals are defined with the declaration syntax. E.g. `int foo` or `Logger log`. Globals are zero-initialized (0 for integer types, null for pointer types.)
 
-# Import Statements
-Import statements are written as either `import module_on_path` or as `import "relative/path/to/module.ort"`. One module per import. The search path is searched in order to resolve bare names (and also searches for "packages", folders containing an `__init__.ort`)
+# See [[Functions]].
 
 # Type Declarations
 A type declaration is of the form
@@ -36,3 +36,52 @@ type FunctionReturningInt is a function->int
 ```
 
 Currently no parameter information is used (or allowed) in this syntax. It may be added later.
+
+# Code syntax
+Inside of blocks, the code flows as any other language - one line to the next, excepting control flow structures. Semicolons are not required, but may be used equivalently to line breaks. Statements end on a line break, unless the last character is a backslash, in which case they continue as if there were no line break. **Indentation should only ever be tabs!!!** This is not enforced, it's just my dictate. Comments may be either `//single line` or
+```
+<# multi
+   line  #>
+```
+
+**IMPORTANT NOTE**: Record types (classes/structs/aggregate/product types) are of type pointer-to-record when thinking about it in the C manner. For example, assigning `FooType something = get_something()`, no FooType object is copied, nor is space for one allocated on the stack. Only space for a pointer is allocated (if that.) In C, the equivalent statement would be `FooType* something = get_something();`. They are strictly semantically the same.
+
+#### Arithmetic
+Operators, in order of precedence, are: `*` and `/`, `+` and `-`, `%`, `==`, `!=`, `<`, `>`, `<=`, `>=`, `^`, `&`, `<<`, `>>`. Parenthesis may be used to change order of execution as in C or python.
+
+Arithmetic operations can be overloaded on user-defined types, and are implemented as a call to a member function with a name representing the operation, as in python. The overload implementer functions are as follows:
+```
++----------------+    +----------------+
+| +  -> __add__  |    | -  -> __sub__  |
+| *  -> __mul__  |    | /  -> __div__  |
+| == -> __eq__   |    | != -> __ne__   |
+| >  -> __gt__   |    | <  -> __lt__   |
+| >= -> __ge__   |    | <= -> __le__   |
+| %  -> __mod__  |    | &  -> __band__ |
+| >> -> __shr__  |    | << -> __shl__  |
+| ^  -> __xor__  |    |                |
++----------------+    +----------------+
+
+Additionally, unary minus is implemented via __neg__, and takes a single argument
+```
+
+The signature for these must take the type they are being implemented on as the first argument. The second type and return type should usually be the same, but you are free to do whatever you want.
+
+#### Variables
+Variables are declared as `int x` or `FooType y`. Variables are referenced simply with their names. Variables should be declared before use (this is enforced in the 1st generation compiler, not required in shoc.) Using the name of a function in the context of a variable evaluates to a rvalue of the function of the address of an anonymous function pointer type.
+
+#### Calling methods
+Methods are called as in C. As expressions they evaluate to their result, but storing it is not necessary even if one is produced.
+
+#### Casting
+Casting is via the pipe operator, and similar to Go's `.(Type)` cast. The syntax is `some_var|TargetType`. It has a higher precedence than operators and accessors, so `some_var|TypeImplementingFoo:foo()` is legal, and resolves to `TypeImplementingFoo:foo(some_var|TypeImplementingFoo)`. Casting from a smaller integer to a larger zero-extends, and from a larger to smaller truncates. Casting float to integer rounds in a implementation-defined way. Casting integer to float results in the closes value as produced in an implementation-defined way. Casting integer to pointer is a bitcast, as is pointer to integer and pointer to pointer. Casting float to pointer or pointer to float is illegal (duh!)
+
+#### Accessors
+Members of record types may be accessed with the dot. As variables that are of a record type are really pointers to an instance of said type, the dot operator is equivalent to the C `->` operator in that it is a offset and dereference. 
+
+The `::` psuedo-accessor is simply syntactic sugar and does nothing (but it is a legal name component, and may thusly be used for psuedo-namespacing.)
+
+The `:` psuedo-accessor is used when calling a "instance method" off of a instance of a type. It rewrites the call to be to the implementing method of the class the instance is of. For example, for a `FooType var`, executing `var:some_method()` is equivilent to executing the method defined with name `FooType:some_method` with the argument `(var)`. Additional arguments are passed on the end, like in python. For example, `var:something(1,2,3)` calls `FooType:something(var, 1, 2, 3)`.
+
+#### Indexing
+Indexing with square brackets is the same as in C, with the exception that the it always acts as if it were a string, returning the byte at a given offset. Indexing may be done from any type. Indexing outside of the length of a peice of memory is undefined. An index `array[offset]` is equivlent to the C code `*((char*)array + offset)`.
