@@ -111,3 +111,8 @@ done
 
 #### Literals
 Literals can be base ten integers, base ten floats, double-quoted "strings", `true` and `false`, and `null`. Additionally, hex literals are allowed in the format `0x123abc`, but this is unimplemented in shoc. Float literals are also currently unimplemented (all resolve to 0.0). Integer literals are of type `int`, float literals of type `float`, string literals of type `cstr` (representing a null-terminated string), `true` and `false` of type `bool`, and `null` of type `ptr` (representing the bitcasted value 0.)
+
+#### [[Intrinsics]]
+Intrinsic functions are functions that are provided by the compiler. They are executed at compile-time and resolve to concrete values or operations. They are called by placing an at symbol before the function name, and after the closing paren. For example: `@sizeof(ptr)@` will resolve to be the same as an `8` literal when compiling on a 64-bit system, and the same as a `4` literal in 32-bit mode. An intrinsic must be the last element in a set of parens (may not be followed with binops/etc). Obviously these bend the semantics of function calls, and each behaves in it's own way. See the [[intrinsics]] page.
+
+**NOTE**: As of some updates to shoc, the trailing at is not required and this is the preffered style. For example: `@sizeof(ptr)` is now preffered. This is not supported in the 1st gen compiler, but if you plan on writing code that will only be compiled with shoc (you should be) this is the way to go.
