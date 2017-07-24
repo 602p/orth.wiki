@@ -85,3 +85,29 @@ The `:` psuedo-accessor is used when calling a "instance method" off of a instan
 
 #### Indexing
 Indexing with square brackets is the same as in C, with the exception that the it always acts as if it were a string, returning the byte at a given offset. Indexing may be done from any type. Indexing outside of the length of a peice of memory is undefined. An index `array[offset]` is equivlent to the C code `*((char*)array + offset)`.
+
+#### Control Flow: If
+Ifs are of the form `if condition do`/`elif condition do`/`else do` and the final block must be terminated with `done` and behave exactly as in C. Condition _must_ be a `bool`. For example:
+```
+int a
+if b==72 do
+    a=2
+elif a+2+some:thing(else)==5 do
+   a=-1
+else do
+   orth::fail("Invalid A!")
+done
+```
+
+#### Control Flow: While
+Whiles are of the form `while condition do` and are terminated with `done`. Condition must be a `bool`. For example:
+```
+int i=0
+while i<args:len() do
+    printf("Arg %02i: %s\n", i, args:get(i))
+    i+=1
+done
+```
+
+#### Literals
+Literals can be base ten integers, base ten floats, double-quoted "strings", `true` and `false`, and `null`. Additionally, hex literals are allowed in the format `0x123abc`, but this is unimplemented in shoc. Float literals are also currently unimplemented (all resolve to 0.0). Integer literals are of type `int`, float literals of type `float`, string literals of type `cstr` (representing a null-terminated string), `true` and `false` of type `bool`, and `null` of type `ptr` (representing the bitcasted value 0.)
